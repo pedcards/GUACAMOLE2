@@ -14,6 +14,7 @@ SetWorkingDir(A_ScriptDir)
 	if (isDevt) {
 		netdir := A_WorkingDir "\devfiles\Tuesday_Conference"							; local files
 		confStart := "20231212140000"
+		confStart := "20220614140000"
 		tmp := choiceBox("Development",
 						"Choose date",
 						[confStart,"TODAY"],
@@ -98,7 +99,7 @@ MainGUI()
 
 	if !IsSet(confDate) {
 		if (isDevt) {
-			confDate := GetConfDate("20231212")											; use test dir. change this if want "live" handling
+			confDate := GetConfDate(confStart)											; use test dir. change this if want "live" handling
 		} else {
 			confDate := GetConfDate()													; determine next conference date into array dt
 		}
@@ -174,11 +175,11 @@ GetConfDir(confDate) {
 */
 	global confList, confXls, firstRun, gXml, confDir
 
-	confDir := NetConfDir(confDate.YYYY,confDate.mmm,confDate.dd)						; get path to conference folder based on predicted date "confDate"
+	confDir := NetConfDir(confDate)														; get path to conference folder based on predicted date "confDate"
 	SetWorkingDir(netdir "\" confDir)
-	; if !IsObject(confList) {															; make sure confList array exists
-	; 	confList := {}
-	; }
+	if !IsObject(confList) {															; make sure confList array exists
+		confList := {}
+	}
 
 	gXml := ComObject("Msxml2.DOMDocument.6.0")
 	If FileExist("guac.xml")
@@ -260,9 +261,13 @@ makeConfLV() {
 	Return
 }
 
-NetConfDir(yyyy:="",mmm:="",dd:="") {
+NetConfDir(confDate) {
 	global netdir, datedir, mo
 	
+	yyyy := confDate.yyyy
+	mmm := confDate.mmm
+	dd := confDate.dd
+
 	if (datedir[yyyy].Has(mmm)) {														; YYYY\MMM already exists
 		return yyyy "\" datedir[yyyy,mmm].dir "\" datedir[yyyy,mmm,dd]					; return the string for YYYY\MMM
 	}

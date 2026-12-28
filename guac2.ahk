@@ -215,7 +215,7 @@ GetConfDir(confDate) {
 		if !IsObject(tmpE := gXml.selectSingleNode(tmpPath)) {
 			xml.addElement(gXml.selectSingleNode("root"),"id",{name:tmpNmUP})			; Add to Guac XML if not present
 		}
-		splashUI["progress"].value += 2
+		splashUI["progress"].value += 10
 	}
 	if (confXls) {																		; Read confXls if present
 		readXls()

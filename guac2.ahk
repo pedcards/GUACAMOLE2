@@ -11,13 +11,12 @@ SetWorkingDir(A_ScriptDir)
 */
 	conf := {
 		user:A_UserName,
-		isDevt:InStr(A_WorkingDir,"AhkProjects"),
-		dir:A_WorkingDir
+		isDevt:InStr(A_WorkingDir,"AhkProjects")
 	}
 	path := Map()
 	if (conf.isDevt) {
 		path.conf := A_WorkingDir "\devfiles\Tuesday_Conference"							; local files
-		conf.Start := "20220614140000"
+		conf.Start := "20261208140000"
 		tmp := choiceBox("Development",
 						"Choose date",
 						[conf.Start,"TODAY"],
@@ -38,6 +37,7 @@ SetWorkingDir(A_ScriptDir)
 
 	conf.firstRun := true
 	conf.List := Map()
+	conf.Xls := path.conf "\PCC Agenda.xlsx"
 
 	screen := {guiW:1200,guiH:400,Width:A_ScreenWidth,Height:A_ScreenHeight}
 

@@ -15,7 +15,7 @@ SetWorkingDir(A_ScriptDir)
 	}
 	path := Map()
 	if (conf.isDevt) {
-		path.conf := A_WorkingDir "\devfiles\Tuesday_Conference"						; local files
+		path.net := A_WorkingDir "\devfiles\Tuesday_Conference"							; local files
 		conf.Start := "20261208140000"
 		tmp := choiceBox("Development",
 						"Choose date",
@@ -26,12 +26,12 @@ SetWorkingDir(A_ScriptDir)
 		}
 		
 	} else {
-		path.conf := "\\childrens\files\HCConference\Tuesday_Conference"				; networked Conference folder
+		path.net := "\\childrens\files\HCConference\Tuesday_Conference"					; networked Conference folder
 		conf.Start := A_Now
 	}
-	path.Inbox := path.conf "\Inbox"
-	path.Archive := path.conf "\Archive"
-	
+	path.Inbox := path.net "\Inbox"
+	path.Archive := path.net "\Archive"
+
 	res := MsgBox("Are you launching GUACAMOLE for patient presentation?","GUACAMOLE",36)
 	if res="Yes"
 		conf.isPresenter := true
@@ -40,7 +40,7 @@ SetWorkingDir(A_ScriptDir)
 
 	conf.firstRun := true
 	conf.List := Map()
-	conf.Xls := path.conf "\PCC Agenda.xlsx"
+	conf.Xls := path.net "\PCC Agenda.xlsx"
 
 	screen := {guiW:1200,guiH:400,Width:A_ScreenWidth,Height:A_ScreenHeight}
 
@@ -265,7 +265,7 @@ NetConfDir(confDate) {
 	if !(datedir.Has(yyyy)) {
 		datedir[yyyy] := Map()
 	}
-	Loop Files path.conf "\" yyyy "\*", "D"												; Get the month dirs in YYYY
+	Loop Files path.net "\" yyyy "\*", "D"												; Get the month dirs in YYYY
 	{
 		file := A_LoopFileName
 		for key,obj in mo																; Compare "file" name with Mo abbrevs
@@ -276,7 +276,7 @@ NetConfDir(confDate) {
 			}
 		}
 	}
-	Loop Files path.conf "\" yyyy "\" datedir[yyyy][mmm].dir "\*" , "D"					; check for conf dates within that month (dir:filename)
+	Loop Files path.net "\" yyyy "\" datedir[yyyy][mmm].dir "\*" , "D"					; check for conf dates within that month (dir:filename)
 	{
 		file := A_LoopFileName
 		if (regexmatch(file,"\d{1,2}\.\d{1,2}\.\d{1,2}")) {								; sometimes named "6.19.15"
@@ -302,7 +302,7 @@ ReadXls() {
 		; return
 	}
  	FileCopy(conf.Xls, "guac.xlsx", 1)													; Create a copy of the active XLS file 
-	oWorkbook := ComObjGet(path.conf "\" conf.Dir "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
+	oWorkbook := ComObjGet(path.net "\" path.conf "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] 	; array of column letters
 	xls_hdr := Map()
 	staffRow := 0

@@ -99,7 +99,7 @@ MainGUI()
 {
 	global conf, winDim, mainUI, mainUI_time, mainUI_dur
 
-	if !IsSet(conf.Date) {
+	if !ObjHasOwnProp(conf,"Date") {
 		if (conf.isDevt) {
 			conf.Date := GetConfDate(conf.Start)										; use test dir. change this if want "live" handling
 		} else {

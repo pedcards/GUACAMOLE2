@@ -175,10 +175,10 @@ GetConfDir(confDate) {
 /*	Find conference folder path for confDate
 	Get list of patient folders, push to confList, save in guac.xml
 */
-	global conf
+	global conf, path
 
 	confDir := NetConfDir(confDate)														; get path to conference folder based on predicted date "confDate"
-	SetWorkingDir(netdir "\" confDir)
+	SetWorkingDir(path.conf "\" confDir)
 	if !IsObject(conf.List) {															; make sure confList array exists
 		conf.List := {}
 	}
@@ -264,7 +264,7 @@ makeConfLV() {
 }
 
 NetConfDir(confDate) {
-	global netdir, datedir, mo
+	global path, datedir, mo
 	
 	yyyy := confDate.yyyy
 	mmm := confDate.mmm
@@ -276,7 +276,7 @@ NetConfDir(confDate) {
 	if !(datedir.Has(yyyy)) {
 		datedir[yyyy] := Map()
 	}
-	Loop Files netdir "\" yyyy "\*", "D"												; Get the month dirs in YYYY
+	Loop Files path.conf "\" yyyy "\*", "D"												; Get the month dirs in YYYY
 	{
 		file := A_LoopFileName
 		for key,obj in mo																; Compare "file" name with Mo abbrevs
@@ -287,7 +287,7 @@ NetConfDir(confDate) {
 			}
 		}
 	}
-	Loop Files netdir "\" yyyy "\" datedir[yyyy][mmm].dir "\*" , "D"					; check for conf dates within that month (dir:filename)
+	Loop Files path.conf "\" yyyy "\" datedir[yyyy][mmm].dir "\*" , "D"					; check for conf dates within that month (dir:filename)
 	{
 		file := A_LoopFileName
 		if (regexmatch(file,"\d{1,2}\.\d{1,2}\.\d{1,2}")) {								; sometimes named "6.19.15"
@@ -305,7 +305,7 @@ NetConfDir(confDate) {
 }
 
 ReadXls() {
-	global gXml, confXls
+	global conf, path
 
 	tmpXml := xml.getText(gXml.selectSingleNode("/root/done"))
 	tmpXls:=FileGetTime(confXls)														; get XLS modified time
@@ -313,7 +313,7 @@ ReadXls() {
 		; return
 	}
  	FileCopy(confXls, "guac.xlsx", 1)													; Create a copy of the active XLS file 
-	oWorkbook := ComObjGet(netDir "\" confDir "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
+	oWorkbook := ComObjGet(path.conf "\" confDir "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] 	; array of column letters
 	xls_hdr := Map()
 	staffRow := 0

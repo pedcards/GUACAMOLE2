@@ -15,7 +15,7 @@ SetWorkingDir(A_ScriptDir)
 	}
 	path := Map()
 	if (conf.isDevt) {
-		path.conf := A_WorkingDir "\devfiles\Tuesday_Conference"							; local files
+		path.conf := A_WorkingDir "\devfiles\Tuesday_Conference"						; local files
 		conf.Start := "20261208140000"
 		tmp := choiceBox("Development",
 						"Choose date",
@@ -26,7 +26,7 @@ SetWorkingDir(A_ScriptDir)
 		}
 		
 	} else {
-		path.conf := "\\childrens\files\HCConference\Tuesday_Conference"					; networked Conference folder
+		path.conf := "\\childrens\files\HCConference\Tuesday_Conference"				; networked Conference folder
 		conf.Start := A_Now
 	}
 	res := MsgBox("Are you launching GUACAMOLE for patient presentation?","GUACAMOLE",36)
@@ -177,7 +177,7 @@ GetConfDir(confDate) {
 */
 	global conf, path
 
-	conf.Dir := NetConfDir(confDate)														; get path to conference folder based on predicted date "confDate"
+	conf.Dir := NetConfDir(confDate)													; get path to conference folder based on predicted date "confDate"
 	SetWorkingDir(path.conf "\" conf.Dir)
 	if !IsObject(conf.List) {															; make sure confList array exists
 		conf.List := {}

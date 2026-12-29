@@ -121,38 +121,24 @@ MainGUI()
 	mainUI.SetFont("Norm s16")
 	makeConfLV()																		; Draw the patient grid ListView
 	mainDateBtn := mainUI.Add("Button","wp +Center ", conf.Date.MDY)					; Date selector button
-	; mainDateBtn.OnEvent("Click",DateGUI)
+	mainDateBtn.OnEvent("Click",DateGUI)
 	mainUI.Show("AutoSize")
 
 	Return
 }
 
 DateGUI(*) {
-/*	modified from https://www.autohotkey.com/boards/viewtopic.php?f=82&t=67841&p=299272&hilit=monthcal#p534601
-*/
 	global conf
-	dateGUI := Gui("AlwaysOnTop -MaximizeBox -MinimizeBox","Select PCC date...")
-	dateGUI.Add("MonthCal","v_selectedDT",conf.Date.YMD).OnEvent("Change",f_updateDT)	; Show selected date and month selector
-	; dateGUI.OnEvent("Escape",f_submitDT)
-	dateSubmit := dateGUI.Add("Button","Center","Jump to date")
-	dateSubmit.OnEvent("Click",f_submitDT)
+	dateGUI := Gui("AlwaysOnTop -MaximizeBox -MinimizeBox","Select PCC date...")		; Show selected date and month selector
+	cal := dateGUI.Add("MonthCal",,conf.Date.YMD)
+	btn := dateGUI.Add("Button","Center","Jump to date")
+	btn.OnEvent("Click", (*) => dateGUI.Hide())
 	dateGUI.Show("AutoSize")
-	WinWaitClose("Select PCC date")
-	enc := s_updatedDT
-	return
-
-	f_updateDT(s_selectedDT,*) {
-		s_updatedDT := s_selectedDT.value
-	}
-	f_submitDT(*) {
-		dateGUI.Destroy()
-	}
-
-	; Gui, date:Destroy																; Close MonthCal UI
-	; dt := GetConfDate(EncDt)														; Reacquire DT based on value
-	; conflist =																		; Clear out confList
-	; Gosub MainGUI																	; Redraw MainGUI
-	; return
+	WinWaitClose(dateGUI)
+	
+	enc := cal.Value
+	dateGUI.Destroy()
+	return enc
 }
 
 ;#endregion  ============================================================================================

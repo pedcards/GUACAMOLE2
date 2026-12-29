@@ -307,8 +307,8 @@ NetConfDir(confDate) {
 ReadXls() {
 	global conf, path
 
-	tmpXml := xml.getText(gXml.selectSingleNode("/root/done"))
-	tmpXls:=FileGetTime(confXls)														; get XLS modified time
+	tmpXml := xml.getText(conf.Xml.selectSingleNode("/root/done"))
+	tmpXls:=FileGetTime(conf.Xls)														; get XLS modified time
 	if (DateDiff(tmpXls,tmpXml,"Seconds") < 0) {										; Compare XLS-XML time diff
 		; return
 	}
@@ -378,10 +378,10 @@ ReadXls() {
 		xls_nameUP := StrUpper(xls_nameL)												; Name in upper case
 		xls_id := "/root/id[@name='" xls_nameUP "']"									; Element string for id[@name]
 		
-		if !IsObject(gXml.selectSingleNode(xls_id)) {									; Add new element if not present
-			xml.addElement(gXml.selectSingleNode("root"),"id",{name:xls_nameUP})
+		if !IsObject(conf.Xml.selectSingleNode(xls_id)) {									; Add new element if not present
+			xml.addElement(conf.Xml.selectSingleNode("root"),"id",{name:xls_nameUP})
 		}
-		gXlsID := gXml.selectSingleNode(xls_id)
+		gXlsID := conf.Xml.selectSingleNode(xls_id)
 		gXlsID.setAttribute("mrn",Round(xls_mrn))										; Set MRN
 		if !IsObject(gXlsID.selectSingleNode("name_full")) {							; Add full name if not present
 			xml.addElement(gXlsID,"name_full",xls_name)
@@ -396,10 +396,10 @@ ReadXls() {
 			xml.addElement(gXlsID,"notes",xls_cel[ObjHasValue(xls_hdr,"Notes")])
 		}
 	}
-	if !IsObject(gXml.selectSingleNode("/root/done")) {
-		xml.addElement(gXml.selectSingleNode("root"),"done",A_Now)						; Add <done> element when has been scanned to prevent future scans
+	if !IsObject(conf.Xml.selectSingleNode("/root/done")) {
+		xml.addElement(conf.Xml.selectSingleNode("root"),"done",A_Now)						; Add <done> element when has been scanned to prevent future scans
 	} else {
-		gXml.selectSingleNode("/root/done").text := A_now								; Set <done> value to now
+		conf.Xml.selectSingleNode("/root/done").text := A_now								; Set <done> value to now
 	}
 	oExcel := oWorkbook.Application														; close workbook
 	oExcel.DisplayAlerts := false

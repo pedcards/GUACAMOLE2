@@ -97,18 +97,18 @@ formatSec(secs) {
 ;#region == MAIN GUI ===============================================================================================
 MainGUI()
 {
-	global confDate, isDevt, winDim, mainUI, mainUI_time, mainUI_dur
+	global conf, winDim, mainUI, mainUI_time, mainUI_dur
 
-	if !IsSet(confDate) {
-		if (isDevt) {
-			confDate := GetConfDate(confStart)											; use test dir. change this if want "live" handling
+	if !IsSet(conf.Date) {
+		if (conf.isDevt) {
+			conf.Date := GetConfDate(conf.Start)										; use test dir. change this if want "live" handling
 		} else {
-			confDate := GetConfDate()													; determine next conference date into array dt
+			conf.Date := GetConfDate()													; determine next conference date into array dt
 		}
 	}
-	GetConfDir(confDate)																; find confList, confXls, gXml
+	GetConfDir(conf.Date)																; find confList, confXls, gXml
 
-	mainUI := Gui("","GUACAMOLE Main - " confDate.MDY)
+	mainUI := Gui("","GUACAMOLE Main - " conf.Date.MDY)
 	mainUI.SetFont("s16 Bold")
 	mainUI_time := mainUI.Add("Text","y26 x20","              ")						; Conference real time
 	mainUI_dur := mainUI.Add("Text","y26 x" winDim.gw-100 ,"              ")			; Conference duration (only exists for Presenter)
@@ -120,7 +120,7 @@ MainGUI()
 	mainUI.Add("Text","y10 x" winDim.gw-72,"Duration")
 	mainUI.SetFont("Norm s16")
 	makeConfLV()																		; Draw the patient grid ListView
-	mainDateBtn := mainUI.Add("Button","wp +Center ", confDate.MDY)						; Date selector button
+	mainDateBtn := mainUI.Add("Button","wp +Center ", conf.Date.MDY)					; Date selector button
 	; mainDateBtn.OnEvent("Click",DateGUI)
 	mainUI.Show("AutoSize")
 
@@ -130,9 +130,9 @@ MainGUI()
 DateGUI(*) {
 /*	modified from https://www.autohotkey.com/boards/viewtopic.php?f=82&t=67841&p=299272&hilit=monthcal#p534601
 */
-	global confDate
+	global conf
 	dateGUI := Gui("AlwaysOnTop -MaximizeBox -MinimizeBox","Select PCC date...")
-	dateGUI.Add("MonthCal","v_selectedDT",confDate.YMD).OnEvent("Change",f_updateDT)	; Show selected date and month selector
+	dateGUI.Add("MonthCal","v_selectedDT",conf.Date.YMD).OnEvent("Change",f_updateDT)	; Show selected date and month selector
 	; dateGUI.OnEvent("Escape",f_submitDT)
 	dateSubmit := dateGUI.Add("Button","Center","Jump to date")
 	dateSubmit.OnEvent("Click",f_submitDT)

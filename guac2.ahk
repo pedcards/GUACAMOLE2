@@ -175,21 +175,21 @@ GetConfDir(confDate) {
 /*	Find conference folder path for confDate
 	Get list of patient folders, push to confList, save in guac.xml
 */
-	global confList, confXls, firstRun, gXml, confDir
+	global conf
 
 	confDir := NetConfDir(confDate)														; get path to conference folder based on predicted date "confDate"
 	SetWorkingDir(netdir "\" confDir)
-	if !IsObject(confList) {															; make sure confList array exists
-		confList := {}
+	if !IsObject(conf.List) {															; make sure confList array exists
+		conf.List := {}
 	}
 
-	gXml := ComObject("Msxml2.DOMDocument.6.0")
+	conf.Xml := ComObject("Msxml2.DOMDocument.6.0")
 	If FileExist("guac.xml")
 	{
-		gXml.load("guac.xml")															; Open existing guac.xml
+		conf.Xml.load("guac.xml")														; Open existing guac.xml
 	} else {
-		gXml.loadXML("<root/>")															; Create new blank guac.xml if it doesn't exist
-		gXml.save("guac.xml")
+		conf.Xml.loadXML("<root/>")														; Create new blank guac.xml if it doesn't exist
+		conf.Xml.save("guac.xml")
 	}
 	filelist := ""																		; Clear out filelist string
 	patnum := ""																		; and zero out count of patient folders
@@ -201,28 +201,28 @@ GetConfDir(confDate) {
 		if (tmpNm ~= "i)Fast.?Track|-FT|\sFT|\sPrep\.")									; exclude Fast Track files and folders
 			continue
 		if (tmpExt) {																	; evaluate files with extensions
-			if (tmpNm ~= "i)(\~\$|(Fast.?Track|-FT|\sFT|\sPrep\.))")								; exclude temp and "Fast Track" files
+			if (tmpNm ~= "i)(\~\$|(Fast.?Track|-FT|\sFT|\sPrep\.))")					; exclude temp and "Fast Track" files
 				continue
 			if (tmpNm ~= "i)(PCC)?.*\d{1,2}\.\d{1,2}\.\d{2,4}.*xls") {					; find XLS that matches PCC 3.29.16.xlsx
-				confXls := tmpNm
+				conf.Xls := tmpNm
 			}
 			continue
 		}
 		tmpNm := RegExReplace(tmpNm,"\'","_")
-		if !(confList.Has(tmpNm)) {														; confList is empty
+		if !(conf.List.Has(tmpNm)) {													; confList is empty
 			tmpNmUP := RegExReplace(format("{:U}",tmpNm),"\'","_")						; place filename in all UPPER CASE
-			confList[tmpNmUP] := {name:tmpNm,done:0,note:""}							; name=actual filename, done=no, note=cleared
+			conf.List[tmpNmUP] := {name:tmpNm,done:0,note:""}							; name=actual filename, done=no, note=cleared
 		}
 		tmpPath := "/root/id[@name='" tmpNmUP "']"
-		if !IsObject(tmpE := gXml.selectSingleNode(tmpPath)) {
-			xml.addElement(gXml.selectSingleNode("root"),"id",{name:tmpNmUP})			; Add to Guac XML if not present
+		if !IsObject(tmpE := conf.Xml.selectSingleNode(tmpPath)) {
+			xml.addElement(conf.Xml.selectSingleNode("root"),"id",{name:tmpNmUP})		; Add to Guac XML if not present
 		}
 		splashUI["progress"].value += 10
 	}
-	if (confXls) {																		; Read confXls if present
+	if (conf.Xls) {																		; Read confXls if present
 		readXls()
 	}
-	gXml.save("guac.xml")																; Write Guac XML
+	conf.Xml.save("guac.xml")															; Write Guac XML
 	Return
 }
 

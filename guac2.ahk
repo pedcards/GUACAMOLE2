@@ -227,28 +227,28 @@ GetConfDir(confDate) {
 }
 
 makeConfLV() {
-	global confList, winDim, gXml
+	global conf, winDim
 
 	mainLV := mainUI.Add("ListView"
-		, "r" confList.Count+1 " x20 w" windim.gw-20
+		, "r" conf.List.Count+1 " x20 w" windim.gw-20
 		 	. " Hdr AltSubmit Grid BackgroundSilver NoSortHdr NoSort"
 		, ["Name","Done","Takt","Diagnosis","Note"])
 	mainLV.OnEvent("DoubleClick",PatDir)
 
-	for name,val in confList
+	for name,val in conf.List
 	{
 		keyElement := "/root/id[@name='" name "']"
-		keyNode := gXml.selectSingleNode(keyElement)
+		keyNode := conf.Xml.selectSingleNode(keyElement)
 		keyDx := xml.getText(keyNode.selectSingleNode("diagnosis"))						; DIAGNOSIS, if present
 		keyDone := keyNode.getAttribute("done")											; DONE flag
 		keyDur := (tmp:=keyNode.getAttribute("dur")) ? formatSec(tmp) : ""				; DUR, if present
 		keyNote := xml.getText(keyNode.selectSingleNode("notes"))						; NOTE, if present
 		mainLV.Add(""
-			,name														; UPPER CASE name
-			,(keyDone) ? "x" : ""										; DONE or not
-			,(keyDur) ? keyDur.MM ":" keyDur.SS : ""					; total DUR spent on this patient MM:SS
-			,(keyDx) ? keyDx : ""										; Diagnosis
-			,(keyNote) ? keyNote : "")									; note for this patient
+			,name																		; UPPER CASE name
+			,(keyDone) ? "x" : ""														; DONE or not
+			,(keyDur) ? keyDur.MM ":" keyDur.SS : ""									; total DUR spent on this patient MM:SS
+			,(keyDx) ? keyDx : ""														; Diagnosis
+			,(keyNote) ? keyNote : "")													; note for this patient
 		splashUI["progress"].value += 5
 	}
 	splashUI.Destroy

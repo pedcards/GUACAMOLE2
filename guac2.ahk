@@ -177,8 +177,8 @@ GetConfDir(confDate) {
 */
 	global conf, path
 
-	confDir := NetConfDir(confDate)														; get path to conference folder based on predicted date "confDate"
-	SetWorkingDir(path.conf "\" confDir)
+	conf.Dir := NetConfDir(confDate)														; get path to conference folder based on predicted date "confDate"
+	SetWorkingDir(path.conf "\" conf.Dir)
 	if !IsObject(conf.List) {															; make sure confList array exists
 		conf.List := {}
 	}
@@ -312,8 +312,8 @@ ReadXls() {
 	if (DateDiff(tmpXls,tmpXml,"Seconds") < 0) {										; Compare XLS-XML time diff
 		; return
 	}
- 	FileCopy(confXls, "guac.xlsx", 1)													; Create a copy of the active XLS file 
-	oWorkbook := ComObjGet(path.conf "\" confDir "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
+ 	FileCopy(conf.Xls, "guac.xlsx", 1)													; Create a copy of the active XLS file 
+	oWorkbook := ComObjGet(path.conf "\" conf.Dir "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] 	; array of column letters
 	xls_hdr := Map()
 	staffRow := 0

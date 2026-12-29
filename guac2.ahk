@@ -68,12 +68,12 @@ ExitApp()
 
 ;#region == TIMERS ===============================================================================================
 confTimer() {
-	global conf, mainUI_time, mainUI_dur
+	global conf, mainUI
 
-	mainUI_time.value := FormatTime(A_now,"HH:mm:ss")									; Update the main GUI current time
+	mainUI.conftime.value := FormatTime(A_now,"HH:mm:ss")								; Update the main GUI current time
 	
 	if (conf.isPresenter) {																; For presenter only,
-		mainUI_dur.value := elapsed(conf.Start,A_Now).HHMMSS							; Update the main GUI elapsed time
+		mainUI.confdur.value := elapsed(conf.Start,A_Now).HHMMSS						; Update the main GUI elapsed time
 	}
 	Return
 }
@@ -97,7 +97,7 @@ formatSec(secs) {
 ;#region == MAIN GUI ===============================================================================================
 MainGUI()
 {
-	global conf, winDim, mainUI, mainUI_time, mainUI_dur
+	global conf, winDim, mainUI
 
 	if !ObjHasOwnProp(conf,"Date") {
 		if (conf.isDevt) {
@@ -110,8 +110,8 @@ MainGUI()
 
 	mainUI := Gui("","GUACAMOLE Main - " conf.Date.MDY)
 	mainUI.SetFont("s16 Bold")
-	mainUI_time := mainUI.Add("Text","y26 x20","              ")						; Conference real time
-	mainUI_dur := mainUI.Add("Text","y26 x" winDim.gw-100 ,"              ")			; Conference duration (only exists for Presenter)
+	mainUI.conftime := mainUI.Add("Text","y26 x20","              ")					; Conference real time
+	mainUI.confdur := mainUI.Add("Text","y26 x" winDim.gw-100 ,"              ")		; Conference duration (only exists for Presenter)
 	mainUI.Add("Text","y0 x0 w" winDim.gw " h20 +Center",".-= GUACAMOLE =-.")
 	mainUI.SetFont("s8 Norm Italic")
 	mainUI.Add("Text","yp+30 xp wp +Center","General Use Access for Conference Archive")

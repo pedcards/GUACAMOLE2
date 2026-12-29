@@ -56,9 +56,9 @@ SetWorkingDir(A_ScriptDir)
 
 ;#region == Main Loop ===================================================================================
 	MainGUI()																			; Draw the main GUI
-	if (firstRun) {
+	if (conf.firstRun) {
 		splashUI.Destroy
-		firstRun := false
+		conf.firstRun := false
 	}
 	SetTimer(confTimer, 1000)															; Update ConfTime every 1000 ms
 	WinWaitClose("GUACAMOLE Main")														; wait until main GUI is closed
@@ -68,12 +68,12 @@ ExitApp()
 
 ;#region == TIMERS ===============================================================================================
 confTimer() {
-	global isPresenter, confStart, mainUI_time, mainUI_dur
+	global conf, mainUI_time, mainUI_dur
 
 	mainUI_time.value := FormatTime(A_now,"HH:mm:ss")									; Update the main GUI current time
 	
-	if (isPresenter) {																	; For presenter only,
-		mainUI_dur.value := elapsed(confStart,A_Now).HHMMSS								; Update the main GUI elapsed time
+	if (conf.isPresenter) {																; For presenter only,
+		mainUI_dur.value := elapsed(conf.Start,A_Now).HHMMSS							; Update the main GUI elapsed time
 	}
 	Return
 }

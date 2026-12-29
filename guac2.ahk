@@ -29,6 +29,9 @@ SetWorkingDir(A_ScriptDir)
 		path.conf := "\\childrens\files\HCConference\Tuesday_Conference"				; networked Conference folder
 		conf.Start := A_Now
 	}
+	path.Inbox := path.conf "\Inbox"
+	path.Archive := path.conf "\Archive"
+	
 	res := MsgBox("Are you launching GUACAMOLE for patient presentation?","GUACAMOLE",36)
 	if res="Yes"
 		conf.isPresenter := true

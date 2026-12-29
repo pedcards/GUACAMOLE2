@@ -9,31 +9,37 @@ SetWorkingDir(A_ScriptDir)
 ;#region == Initialization ==============================================================================
 /*	Set environment and vars
 */
-	user := A_UserName
-	isDevt := InStr(A_WorkingDir,"AhkProjects")
-	if (isDevt) {
-		netdir := A_WorkingDir "\devfiles\Tuesday_Conference"							; local files
-		confStart := "20231212140000"
-		confStart := "20220614140000"
+	conf := {
+		user:A_UserName,
+		isDevt:InStr(A_WorkingDir,"AhkProjects"),
+		dir:A_WorkingDir
+	}
+	path := Map()
+	if (conf.isDevt) {
+		path.conf := A_WorkingDir "\devfiles\Tuesday_Conference"							; local files
+		conf.Start := "20220614140000"
 		tmp := choiceBox("Development",
 						"Choose date",
-						[confStart,"TODAY"],
+						[conf.Start,"TODAY"],
 						"-iconQ")
 		if (tmp="TODAY") {
-			confStart := A_Now
+			conf.Start := A_Now
 		}
 		
 	} else {
-		netdir := "\\childrens\files\HCConference\Tuesday_Conference"					; networked Conference folder
-		confStart := A_Now
+		path.conf := "\\childrens\files\HCConference\Tuesday_Conference"					; networked Conference folder
+		conf.Start := A_Now
 	}
 	res := MsgBox("Are you launching GUACAMOLE for patient presentation?","GUACAMOLE",36)
 	if res="Yes"
-		isPresenter := true
+		conf.isPresenter := true
 	else
-		isPresenter := false
+		conf.isPresenter := false
 
-	firstRun := true
+	conf.firstRun := true
+	conf.List := Map()
+
+	screen := {guiW:1200,guiH:400,Width:A_ScreenWidth,Height:A_ScreenHeight}
 
 	splashUI := Gui("-Caption")
 	splashUI.Add("Picture","",".\files\guac.jpg")
@@ -44,10 +50,6 @@ SetWorkingDir(A_ScriptDir)
 	datedir.Default := Map()
 	mo := ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 	winDim := {gw:1200,gh:400,scrX:A_ScreenWidth,scrY:A_ScreenHeight}
-
-	confList := Map()
-
-	screen := {guiW:1200,guiH:400,Width:A_ScreenWidth,Height:A_ScreenHeight}
 
 	; RegCOM(".\Includes\dsoframer.manifest")
 ;#endregion

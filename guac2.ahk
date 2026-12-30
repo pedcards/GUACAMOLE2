@@ -333,7 +333,7 @@ ReadXls() {
 		Loop
 		{	
 			ColNum := A_Index															; Iterate through columns
-			cel := oWorkbook.Sheets(1).Range(colArr[ColNum] RowNum).value				; Get value of colNum rowNum (e.g. C4)
+			cel := xls_sheet.Range(colArr[ColNum] RowNum).value							; Get value of colNum rowNum (e.g. C4)
 			if (colnum>maxcol) {														; Extend maxcol (largest col) when we have passed the old max
 				if (cel="") {
 					break

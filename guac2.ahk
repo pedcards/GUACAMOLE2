@@ -449,7 +449,7 @@ getXlsHeader(sheet) {
 }
 
 readXlsStaff(row) {
-	staff := Object()
+	staff := []
 	for col in row.Cells {
 		colNum := A_Index
 		cel := col.Value
@@ -462,7 +462,7 @@ readXlsStaff(row) {
 }
 
 readXlsHeaders(row) {
-	hdr := Object()
+	hdr := Map()
 	for col in row.Cells {
 		colNum := A_Index
 		cel := col.Value

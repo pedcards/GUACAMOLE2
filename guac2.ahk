@@ -407,6 +407,93 @@ ReadXls() {
 	Return
 }
 
+getXlsHeader(sheet) {
+	xls_hdr := Object()
+	staffRow := 0
+	headerRow := 0
+
+	for row in sheet.Rows {
+		RowNum := A_Index
+		
+		for col in row.Cells															; iterate through columns
+		{
+			ColNum := A_Index
+			cel := col.value															; Get value of cell
+
+			if !(staffRow) && (cel ~= "i)Conf Date|\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|Fellow") {
+				staffRow := RowNum
+				staffcels := readXlsStaff(row)
+				break
+			}
+			if (cel ~= "i)Pt Type|Pt Name|MRN|Cardiologist|Order") {
+				headerRow := RowNum
+				headercels := readXlsHeaders(row)
+				break
+			}
+		}
+		if ((staffRow)&&(headerRow)) {
+			break
+		}
+	}
+	return {staffRow:staffRow,staffCol:staffcels,headerRow:headerRow,headerCol:headercels}
+}
+
+readXlsStaff(row) {
+	staff := Object()
+	for col in row.Cells {
+		colNum := A_Index
+		cel := col.Value
+
+		if (cel) {
+			staff.Push(trim(cel,": "))
+		}
+	}
+	return staff
+}
+
+readXlsHeaders(row) {
+	hdr := Object()
+	for col in row.Cells {
+		colNum := A_Index
+		cel := col.Value
+		; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
+		if instr(cel,"Pt name") {												; Fix some header names
+			cel:="Name"
+		}
+		if instr(cel,"Conf Prep Notes") {
+			cel:="Prep"
+		}
+		if instr(cel,"Scheduling Notes") {
+			cel:="Notes"
+		}
+		if RegExMatch(cel,"i)echo|imaging") {
+			cel:="Imaging"
+		}
+		if instr(cel,"Date Received") {
+			cel:="Received"
+		}
+		if instr(cel,"Present By") {
+			cel:="Due"
+		}
+		if instr(cel,"Pt Location") {
+			cel:="Location"
+		}
+		if instr(cel,"PCC Date") {
+			cel:="PCC-Date"
+		}
+		if instr(cel,"Age") {
+			cel:="Age"
+		}
+		if instr(cel,"Proposed Intervention") {
+			cel:="Proposed"
+		}
+
+		hdr[ColNum] := trim(cel)												; Add cel to headers xls_hdr[]
+	}
+	return hdr
+}
+
+
 	
 ;#endregion
 

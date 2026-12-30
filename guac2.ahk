@@ -197,6 +197,7 @@ GetConfDir(confDate) {
 		tmpNm := RegExReplace(tmpNm,"\'","_")
 		if !(conf.List.Has(tmpNm)) {													; confList is empty
 			tmpNmUP := RegExReplace(format("{:U}",tmpNm),"\'","_")						; place filename in all UPPER CASE
+			tmpNmUP := RegExReplace(tmpNmUP,"^(OP|IP)\s*-\s*")
 			conf.List[tmpNmUP] := {name:tmpNm,done:0,note:""}							; name=actual filename, done=no, note=cleared
 		}
 		tmpPath := "/root/id[@name='" tmpNmUP "']"

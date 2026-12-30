@@ -307,7 +307,8 @@ ReadXls() {
 	oWorkbook := ComObjGet(path.net "\" path.conf "\guac.xlsx")							; Open the copy in memory (this is a one-way street)
 	splashUI["progress"].value += 10
 
-	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] 	; array of column letters
+	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M"
+				,"N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]				 	; array of column letters
 	xls_sheet := oWorkbook.Worksheets("New Format")
 	; xls_sheet.ShowAllData																; Unlocks all rows
 	xls_used := xls_sheet.UsedRange

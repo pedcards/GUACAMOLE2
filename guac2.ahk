@@ -166,8 +166,14 @@ GetConfDir(confDate) {
 */
 	global conf, path
 
-	conf.Dir := NetConfDir(confDate)													; get path to conference folder based on predicted date "confDate"
-	SetWorkingDir(path.conf "\" conf.Dir)
+	path.conf := NetConfDir(confDate)													; get path to conference folder based on predicted date "confDate"
+	
+	if !FileExist(path.net "\" path.conf) {
+		dt := conf.Date
+		DirCreate(path.net "\" dt.YYYY "\" dt.MM " " dt.MMM "\" dt.MM "." dt.DD "." dt.YY)
+		conf.Dir := NetConfDir(conf.Date)
+	}
+	SetWorkingDir(path.net "\" path.conf)
 	if !IsObject(conf.List) {															; make sure confList array exists
 		conf.List := {}
 	}

@@ -321,6 +321,9 @@ ReadXls() {
 	xls_hdr := banner.headerCol
 	dateCol := ObjHasValue(xls_hdr,"PCC-date")
 	hdrDate := RegExReplace(conf.Date.mm,"^0") "/" RegExReplace(conf.Date.dd,"^0") "/" conf.Date.yyyy
+	staffRow := 0
+	headerRow := 0
+	dataRow := false
 
 	Loop 
 	{

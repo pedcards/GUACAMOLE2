@@ -189,16 +189,11 @@ GetConfDir(confDate) {
 	filelist := ""																		; Clear out filelist string
 	patnum := ""																		; and zero out count of patient folders
 	
-	Loop Files ".\*", "DF"																; Loop through all files and directories in confDir
+	Loop Files ".\*", "D"																; Loop through all files and directories in confDir
 	{
 		tmpNm := A_LoopFileName
-		tmpExt := A_LoopFileExt
 		if (tmpNm ~= "i)FT - |Fast.?Track|-FT|\sFT|\sPrep\.")							; exclude Fast Track files and folders
 			continue
-		if (tmpExt) {																	; evaluate files with extensions
-			if (tmpNm ~= "i)(\~\$|(FT - |Fast.?Track|-FT|\sFT|\sPrep\.))")				; exclude temp and "Fast Track" files
-				continue
-		}
 		tmpNm := RegExReplace(tmpNm,"\'","_")
 		if !(conf.List.Has(tmpNm)) {													; confList is empty
 			tmpNmUP := RegExReplace(format("{:U}",tmpNm),"\'","_")						; place filename in all UPPER CASE

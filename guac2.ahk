@@ -304,13 +304,22 @@ ReadXls() {
 		; return
 	}
  	FileCopy(conf.Xls, "guac.xlsx", 1)													; Create a copy of the active XLS file 
-	oWorkbook := ComObjGet(path.net "\" path.conf "\guac.xlsx")								; Open the copy in memory (this is a one-way street)
+	oWorkbook := ComObjGet(path.net "\" path.conf "\guac.xlsx")							; Open the copy in memory (this is a one-way street)
+	splashUI["progress"].value += 10
+
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q"] 	; array of column letters
-	xls_hdr := Map()
-	staffRow := 0
-	headerRow := 0
-	dataRow := false
-	maxcol := 1
+	xls_sheet := oWorkbook.Worksheets("New Format")
+	; xls_sheet.ShowAllData																; Unlocks all rows
+	xls_used := xls_sheet.UsedRange
+	maxcol := xls_used.Columns.Count
+	maxrow := xls_used.Rows.Count
+
+	banner:=getXlsHeader(xls_used)
+	xls_staff := banner.staffCol
+	hdrDate := xls_staff[ObjHasValue(xls_staff,"Conf Date")+1]
+	xls_hdr := banner.headerCol
+	dateCol := ObjHasValue(xls_hdr,"PCC-date")
+	hdrDate := RegExReplace(conf.Date.mm,"^0") "/" RegExReplace(conf.Date.dd,"^0") "/" conf.Date.yyyy
 
 	Loop 
 	{

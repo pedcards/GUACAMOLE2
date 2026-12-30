@@ -334,6 +334,9 @@ ReadXls() {
 		{	
 			ColNum := A_Index															; Iterate through columns
 			cel := xls_sheet.Range(colArr[ColNum] RowNum).value							; Get value of colNum rowNum (e.g. C4)
+			if !(Type(cel)~="Values|String|Integer|Float") {							; Skip cels without valid values 
+				continue
+			}
 			if (colnum>maxcol) {														; Extend maxcol (largest col) when we have passed the old max
 				if (cel="") {
 					break
@@ -377,6 +380,9 @@ ReadXls() {
 		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]
 		if (xls_mrn="") {																; No MRN past headerRow means last row
 			break
+		}
+		if (Type(xls_mrn)="String") {
+			xls_mrn := RegExReplace(xls_mrn,"(\D.*?$)")
 		}
 		xls_nameL := RegExReplace(strX(xls_name,"",1,1,",",1,1),"\'","_")
 		xls_nameUP := StrUpper(xls_nameL)												; Name in upper case

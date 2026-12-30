@@ -189,7 +189,7 @@ GetConfDir(confDate) {
 	filelist := ""																		; Clear out filelist string
 	patnum := ""																		; and zero out count of patient folders
 	
-	Loop Files ".\*", "D"																; Loop through all files and directories in confDir
+	Loop Files ".\*", "D"																; Loop through all directories in confDir
 	{
 		tmpNm := A_LoopFileName
 		if (tmpNm ~= "i)FT - |Fast.?Track|-FT|\sFT|\sPrep\.")							; exclude Fast Track files and folders
@@ -236,7 +236,6 @@ makeConfLV() {
 			,(keyDur) ? keyDur.MM ":" keyDur.SS : ""									; total DUR spent on this patient MM:SS
 			,(keyDx) ? keyDx : ""														; Diagnosis
 			,(keyNote) ? keyNote : "")													; note for this patient
-		splashUI["progress"].value += 5
 	}
 	splashUI.Destroy
 
@@ -301,7 +300,7 @@ ReadXls() {
 	}
  	FileCopy(conf.Xls, "guac.xlsx", 1)													; Create a copy of the active XLS file 
 	oWorkbook := ComObjGet(path.net "\" path.conf "\guac.xlsx")							; Open the copy in memory (this is a one-way street)
-	splashUI["progress"].value += 10
+	splashUI["progress"].value += 20
 
 	colArr := ["A","B","C","D","E","F","G","H","I","J","K","L","M"
 				,"N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]				 	; array of column letters
@@ -311,6 +310,7 @@ ReadXls() {
 	maxcol := xls_used.Columns.Count
 	maxrow := xls_used.Rows.Count
 
+	splashUI["progress"].value += 20
 	banner:=getXlsHeader(xls_used)
 	xls_staff := banner.staffCol
 	hdrDate := xls_staff[ObjHasValue(xls_staff,"Conf Date")+1]
@@ -330,7 +330,7 @@ ReadXls() {
 		; if (row.SpecialCells(12).Cells="") {											; Ignore rows that are hidden
 		; 	continue
 		; }
-		
+		splashUI["progress"].value := Round((100*RowNum/maxrow))
 		xls_cel := Map()
 		for col in row.Cells															; iterate through columns
 		{
@@ -344,7 +344,6 @@ ReadXls() {
 			continue
 		}
 
-		splashUI["progress"].value += 5
 		xls_mrn := Round(xls_cel[ObjHasValue(xls_hdr,"MRN")])							; Get value in xls_hdr MRN column 
 		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]								; Get name from xls_hdr Name column
 		if !(xls_mrn) {																	; Empty MRN, move on
@@ -381,7 +380,6 @@ ReadXls() {
 	} else {
 		conf.Xml.selectSingleNode("/root/done").text := A_now							; Set <done> value to now
 	}
-	splashUI["progress"].value := 100
 	oExcel := oWorkbook.Application														; close workbook
 	oExcel.DisplayAlerts := false
 	oExcel.quit

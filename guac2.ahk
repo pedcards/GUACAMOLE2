@@ -400,7 +400,7 @@ ReadXls() {
 			xml.addElement(gXlsID,"diagnosis",xls_cel[ObjHasValue(xls_hdr,"Diagnosis")])
 		}
 		if !IsObject(gXlsID.selectSingleNode("prep")) {
-			xml.addElement(gXlsID,"prep",xls_cel[ObjHasValue(xls_hdr,"Prep")])
+			xml.addElement(gXlsID,"prep",xls_cel[ObjHasValue(xls_hdr,"Studies")])
 		}
 		if !IsObject(gXlsID.selectSingleNode("notes")) {
 			xml.addElement(gXlsID,"notes",xls_cel[ObjHasValue(xls_hdr,"Notes")])

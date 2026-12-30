@@ -320,61 +320,34 @@ ReadXls() {
 	headerRow := 0
 	dataRow := false
 
-	Loop 
+	for row in xls_used.Rows															; iterate through visible rows
 	{
-		RowNum := A_Index																; Loop through rows in RowNum
-		xls_cel := Map()																; Reset xls_cel for each row
-
-		Loop
-		{	
-			ColNum := A_Index															; Iterate through columns
-			cel := xls_sheet.Range(colArr[ColNum] RowNum).value							; Get value of colNum rowNum (e.g. C4)
-			if !(Type(cel)~="Values|String|Integer|Float") {							; Skip cels without valid values 
-				continue
-			}
-			if (colnum>maxcol) {														; Extend maxcol (largest col) when we have passed the old max
-				if (cel="") {
-					break
-				}
-				maxcol:=colnum
-			}
-			if !(staffRow) && (cel ~= "i)\d{1,2}.\d{1,2}.\d{2,4}|Echo MD|PCC Fellow") {
-				staffRow := RowNum
-				break
-			}
-			if (cel ~= "i)Patient name|MRN|Cardiologist") {
-				headerRow := RowNum
-			}
-			if (rownum=headerRow) {														; Row 2 is headers
-				; Patient name / MRN / Cardiologist / Diagnosis / conference prep / scheduling notes / presented / deferred / imaging needed / ICU LOS / Total LOS / Surgeons / time
-				if instr(cel,"Patient name") {											; Fix some header names
-					cel:="Name"
-				}
-				if instr(cel,"Conference prep") {
-					cel:="Prep"
-				}
-				if instr(cel,"scheduling notes") {
-					cel:="Notes"
-				}
-				if instr(cel,"imaging needed") {
-					cel:="Imaging"
-				}
-				xls_hdr[ColNum] := trim(cel)											; Add cel to headers xls_hdr[]
-			} 
-			if (headerRow) && (RowNum>headerRow) {
-				xls_cel[ColNum] := cel													; Otherwise add value to xls_cel[]
-				dataRow := true
-			}
-		}
-		if !(dataRow) {																	; Don't parse xls_cel until dataRow
+		RowNum := A_Index
+		if (RowNum<=banner.headerRow) {
 			continue
 		}
-		splashUI["progress"].value += 2
+		; if (row.SpecialCells(12).Cells="") {											; Ignore rows that are hidden
+		; 	continue
+		; }
+		
+		xls_cel := Map()
+		for col in row.Cells															; iterate through columns
+		{
+			ColNum := A_Index
+			cel := col.value
+			if (Type(cel)~="Values|String|Integer|Float") { 
+				xls_cel[ColNum] := cel													; Add valid cels to xls_cel[]
+			}
+		}
+		if !(xls_cel[dateCol]=hdrDate) {
+			continue
+		}
 
-		xls_mrn := xls_cel[ObjHasValue(xls_hdr,"MRN")]
-		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]
-		if (xls_mrn="") {																; No MRN past headerRow means last row
-			break
+		splashUI["progress"].value += 5
+		xls_mrn := Round(xls_cel[ObjHasValue(xls_hdr,"MRN")])							; Get value in xls_hdr MRN column 
+		xls_name := xls_cel[ObjHasValue(xls_hdr,"Name")]								; Get name from xls_hdr Name column
+		if !(xls_mrn) {																	; Empty MRN, move on
+			Continue
 		}
 		if (Type(xls_mrn)="String") {
 			xls_mrn := RegExReplace(xls_mrn,"(\D.*?$)")
@@ -383,11 +356,12 @@ ReadXls() {
 		xls_nameUP := StrUpper(xls_nameL)												; Name in upper case
 		xls_id := "/root/id[@name='" xls_nameUP "']"									; Element string for id[@name]
 		
-		if !IsObject(conf.Xml.selectSingleNode(xls_id)) {									; Add new element if not present
+		if !IsObject(conf.Xml.selectSingleNode(xls_id)) {								; Add new element if not present
 			xml.addElement(conf.Xml.selectSingleNode("root"),"id",{name:xls_nameUP})
 		}
 		gXlsID := conf.Xml.selectSingleNode(xls_id)
 		gXlsID.setAttribute("mrn",Round(xls_mrn))										; Set MRN
+		; conf.Xml.setAtt(xls_id,{order:xls_cel[ObjHasValue(xls_hdr,"order")]})
 		if !IsObject(gXlsID.selectSingleNode("name_full")) {							; Add full name if not present
 			xml.addElement(gXlsID,"name_full",xls_name)
 		}
@@ -404,8 +378,9 @@ ReadXls() {
 	if !IsObject(conf.Xml.selectSingleNode("/root/done")) {
 		xml.addElement(conf.Xml.selectSingleNode("root"),"done",A_Now)						; Add <done> element when has been scanned to prevent future scans
 	} else {
-		conf.Xml.selectSingleNode("/root/done").text := A_now								; Set <done> value to now
+		conf.Xml.selectSingleNode("/root/done").text := A_now							; Set <done> value to now
 	}
+	splashUI["progress"].value := 100
 	oExcel := oWorkbook.Application														; close workbook
 	oExcel.DisplayAlerts := false
 	oExcel.quit

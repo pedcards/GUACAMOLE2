@@ -219,7 +219,7 @@ makeConfLV() {
 	mainLV := mainUI.Add("ListView"
 		, "r" conf.List.Count+1 " x20 w" windim.gw-20
 		 	. " Hdr AltSubmit Grid BackgroundSilver NoSortHdr NoSort"
-		, ["Name","Done","Takt","Diagnosis","Note"])
+		, ["Name","Done","Takt","Diagnosis","Proposed"])
 	mainLV.OnEvent("DoubleClick",PatDir)
 
 	for name,val in conf.List
@@ -230,12 +230,13 @@ makeConfLV() {
 		keyDone := keyNode.getAttribute("done")											; DONE flag
 		keyDur := (tmp:=keyNode.getAttribute("dur")) ? formatSec(tmp) : ""				; DUR, if present
 		keyNote := xml.getText(keyNode.selectSingleNode("notes"))						; NOTE, if present
+		keyQues := xml.getText(keyNode.selectSingleNode("proposed"))					; PROPOSED, if present
 		mainLV.Add(""
 			,name																		; UPPER CASE name
 			,(keyDone) ? "x" : ""														; DONE or not
 			,(keyDur) ? keyDur.MM ":" keyDur.SS : ""									; total DUR spent on this patient MM:SS
 			,(keyDx) ? keyDx : ""														; Diagnosis
-			,(keyNote) ? keyNote : "")													; note for this patient
+			,(keyQues) ? keyQues : "")													; note for this patient
 	}
 	splashUI.Destroy
 
@@ -243,7 +244,7 @@ makeConfLV() {
 	mainLV.ModifyCol(1,"200")
 	mainLV.ModifyCol(2,"AutoHdr Center")
 	mainLV.ModifyCol(3,"AutoHdr Center")
-	mainLV.ModifyCol(4,"AutoHdr")
+	mainLV.ModifyCol(4,"600")
 	mainLV.ModifyCol(5,"AutoHdr")
 	
 	Return

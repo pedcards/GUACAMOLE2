@@ -436,44 +436,41 @@ readXlsStaff(row) {
 
 readXlsHeaders(row) {
 	hdr := Map()
+
+	aliases := [
+		["Pt type","Type"],
+		["Date Received","Date_In"],
+		["Present By","Date_Due"],
+		["PCC Date","PCC_Date"],
+		["Pt name","Name"],
+		["Conf Prep Notes","Prep"],
+		["Scheduling Notes","Notes"],
+		["echo","Imaging"],
+		["imaging","Imaging"],
+		["Date Received","Received"],
+		["Present By","Due"],
+		["Pt Location","Location"],
+		["Proposed Intervention","Proposed"]
+	]
+
 	for col in row.Cells {
 		colNum := A_Index
-		cel := col.Value
+		cel := checkHdrName(col.Value)
 		; Patient name / MRN / Cardiologist / Diagnosis / Proposed Intervention / Conference Prep / Scheduling notes / Timing / Deferred / Preop Imaging / Surgeons/Case length / Conference prep notes
-		if instr(cel,"Pt name") {												; Fix some header names
-			cel:="Name"
-		}
-		if instr(cel,"Conf Prep Notes") {
-			cel:="Prep"
-		}
-		if instr(cel,"Scheduling Notes") {
-			cel:="Notes"
-		}
-		if RegExMatch(cel,"i)echo|imaging") {
-			cel:="Imaging"
-		}
-		if instr(cel,"Date Received") {
-			cel:="Received"
-		}
-		if instr(cel,"Present By") {
-			cel:="Due"
-		}
-		if instr(cel,"Pt Location") {
-			cel:="Location"
-		}
-		if instr(cel,"PCC Date") {
-			cel:="PCC-Date"
-		}
-		if instr(cel,"Age") {
-			cel:="Age"
-		}
-		if instr(cel,"Proposed Intervention") {
-			cel:="Proposed"
-		}
 
 		hdr[ColNum] := trim(cel)												; Add cel to headers xls_hdr[]
 	}
 	return hdr
+
+	checkHdrName(name) {
+		name := Trim(name)
+		for val in aliases {
+			if InStr(name,val[1]) {
+				return val[2]
+			}
+		}
+		return name
+	}
 }
 
 

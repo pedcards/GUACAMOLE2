@@ -95,6 +95,32 @@ formatSec(secs) {
 		, HHMM:HH ":" MM
 		, MMSS:MM ":" SS}
 }
+
+patCxTimer() {
+	tt := elapsed(PatTime,A_Now)														; get elapsed time between PatTime and A_Now
+	GuiControl, PatCx:Text, PatCxT, % tt.mm ":" tt.ss									; update PatCx time display
+	
+	if (tt.mm >= 15) {																	; bkgd alternates RED/YEL every cycle (0.5 sec)
+		PatCxColor := !(PatCxColor)
+		Gui, PatCx:Color
+		, % (patCxColor) 
+		? "Red" 
+		: "Yellow"
+	}
+	else if (tt.mm >= 12) {																; bkgd alternates RED/YEL every other sec if over 12 mins
+		Gui, PatCx:Color
+		, % (mod(tt.ss,2)=0) 
+		? "Red" 
+		: "Yellow"
+	}
+	else if (tt.mm >= 10) {
+		Gui, PatCx:Color, Red															; change bkgd RED if over 10 mins
+	} 
+	else if (tt.mm >= 8) {
+		Gui, PatCx:Color, Yellow														; otherwise change bkgd YEL if over 8 mins
+	}
+	return
+}
 ;#endregion  ============================================================================================
 
 ;#region == MAIN GUI ===============================================================================================
@@ -478,11 +504,110 @@ readXlsHeaders(row) {
 ;#endregion
 
 ;#region == PATIENT DIRECTORY HANDLING =====================================================================
-patdir(LV,rownum) {
-/* This is just a shell
-*/	
-	MsgBox
+PatDir(LV,rownum) {
+	global conf, path
+	
+	if WinExist("[Guac] Patient:") {													; if another PatL window still open, close it and all associated windows
+		PatLGuiClose()
+	}
+	conf.Xml.load("guac.xml")															; refresh conf.Xml from guac.xml
+
+	mainUI.Submit(false)																; use Submit to update variables
+	PatName := LV.getText(rownum,1)														; get PatName from first column in LV?
+	PatFolder := conf.List[PatName].fName
+	PatTime := A_Now																	; timer start
+	PatTime += -gXml.getAtt("/root/id[@name='" patName "']","dur"), Seconds				; add to previous cumulative dur time from gXml
+	filepath := netdir "\" confdir "\" RegExReplace(PatFolder,"_","'")					; PatName is name of folder
+	filePmax = 																			; clear max file field length
+	fileNmax =																			; clear max filename length
+	filelist =																			; clear out filelist
+	filenum =																			; clear total valid files
+	
+	Loop, Files, % filepath "\*" , F													; read only files in patDir filepath
+	{
+		name := A_LoopFileName
+		if (name~="i)(\~\$|Thumbs.db)") {												; exclude ~$ temp and thumbs.db files
+			continue
+		}
+		pdoc := (name~="i)(?<!CXR)(PCC|note)?.*\.(doc|pdf)") ? filepath "\" name : ""	; match "*PCC|note*.doc*" (exclude CXR), pdoc is complete filepath to doc, else ""
+		filelist .= (name) ? name "|" : ""												; if exists, append name to listbox "filelist"
+		filenum ++																		; increment filenum (total files added)
+		fileNmax := (StrLen(name)>fileNmax) ? StrLen(name) : fileNmax					; Increase max filename length
+	}
+	
+	patLBw := (fileNmax>32) ? (fileNmax-32)*12+360 : 360								; listbox width has min 360px, adds 12px for each char over 32		*** could probably consolidate this ***
+	
+	if !(filelist) {																	; empty filelist string
+		MsgBox No files
+		Gui, main:Show																	; redisplay main GUI
+		return
+	}
+	
+	gXmlPt := gXml.selectSingleNode("/root/id[@name='" patName "']")					; gXml node for PATIENT NAME
+	patMRN := gXmlPt.getAttribute("mrn")												; MRN from gXmlPt node
+	
+	Gui, PatL:Default
+	Gui, Destroy
+	Gui, Font, s16
+	Gui, Add, ListBox, % "r" filenum " section w" patLBw " vPatFile gPatFileGet", % filelist
+	Gui, Font, s12
+	Gui, Add, Button, wP Disabled vplMRNbut, % patMRN
+	Gui, Add, Button, wP gPatFileGet , Open all files...
+	Gui, Font, s8
+	Gui, Show, w800 AutoSize, % "[Guac] Patient: " PatName
+	
+	Gosub PatConsole																	; launch PatConsole for patient clock, "Close All", "Open file", etc.
+	SetTimer, PatCxTimer, 500															; start clock for PatCxTimer
+
+	if (patMRN) {																		; still have MRN but done
+		return																			; finish
+	}
+	
+;	TODO: This could be an IF/ELSE clause
+;	TODO: the plMRNbut + checkChip() could be a final common section
+	IfExist %doc%																		; no known MRN but doc exists
+	{
+		GuiControl, , plMRNbut, Scanning...												; change plMRNbut button to indicate scanning
+		ptmp := parsePatDoc(pdoc)														; populate pdoc obj as array of document section text blocks
+		gXmlPt.setAttribute("mrn",ptmp.MRN)												; add found MRN to gXML
+		gXml.save("guac.xml")															; save the changes to gXML
+		gosub PatDir																	; redraw entire patDir GUI
+	}
+	return
 }
+
+PatLGuiClose() {
+	SetTimer, PatCxTimer, Off															; cancel PatCxTimer
+	Gui, PatCx:Destroy																	; destroy PatCx GUI
+	
+	Progress, 100, Progress, Closing files, % patName
+	Loop, Files, % filepath "\*" , F													; Loop through files in pat directory "filepath"
+	{
+		tmpNm := A_LoopFileName
+		tmpExt := A_LoopFileExt
+		StringReplace , tmpNm, tmpNm, .%tmpExt%											; convert tmpNm without ext
+		WinKill, %tmpNm%																; close it
+	}
+	
+	if (PatLCons := WinExist("ahk_class NUIDialog ahk_exe WINWORD.EXE")) {
+		ControlSend,, {n}, ahk_id %PatLCons%
+	}
+	if (PatLCons := WinExist("Acrobat","close all tabs")) {
+		ControlSend,, {t}, ahk_id %PatLCons%
+	}
+	WinClose, % patName " ahk_exe explorer.exe"
+	
+	Gui, PatL:Destroy																	; destroy PatList GUI
+	if (isPresenter) {																	; update Takt time for Presenter only
+		PatTime -= A_Now, Seconds														; time diff for time patient data opened
+		gXml.setAtt("/root/id[@name='" patName "']",{dur:-PatTime})						; update gXML with new total dur
+		gXml.save("guac.xml")															; save gXML
+	}
+	Progress, Off
+	gosub MainGUI																		; all patient GUI's closed, reopen main GUI
+Return
+}
+
 	
 ;#endregion
 

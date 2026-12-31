@@ -316,7 +316,7 @@ ReadXls() {
 	xls_staff := banner.staffCol
 	hdrDate := xls_staff[ObjHasValue(xls_staff,"Conf Date")+1]
 	xls_hdr := banner.headerCol
-	dateCol := ObjHasValue(xls_hdr,"PCC-date")
+	dateCol := ObjHasValue(xls_hdr,"PCC_date")
 	hdrDate := RegExReplace(conf.Date.mm,"^0") "/" RegExReplace(conf.Date.dd,"^0") "/" conf.Date.yyyy
 	staffRow := 0
 	headerRow := 0
@@ -369,7 +369,7 @@ ReadXls() {
 		if !IsObject(gXlsID.selectSingleNode("diagnosis")) {							; Add Diagnosis
 			xml.addElement(gXlsID,"diagnosis",xls_cel[ObjHasValue(xls_hdr,"Diagnosis")])
 		}
-		if !IsObject(gXlsID.selectSingleNode("Proposed")) {								; Add Question/Proposed Intervention
+		if !IsObject(gXlsID.selectSingleNode("proposed")) {								; Add Question/Proposed Intervention
 			xml.addElement(gXlsID,"proposed",xls_cel[ObjHasValue(xls_hdr,"Proposed")])
 		}
 		if !IsObject(gXlsID.selectSingleNode("prep")) {

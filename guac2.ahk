@@ -365,8 +365,11 @@ ReadXls() {
 		if !IsObject(gXlsID.selectSingleNode("name_full")) {							; Add full name if not present
 			xml.addElement(gXlsID,"name_full",xls_name)
 		}
-		if !IsObject(gXlsID.selectSingleNode("diagnosis")) {							; Add diagnostics and Diagnosis
+		if !IsObject(gXlsID.selectSingleNode("diagnosis")) {							; Add Diagnosis
 			xml.addElement(gXlsID,"diagnosis",xls_cel[ObjHasValue(xls_hdr,"Diagnosis")])
+		}
+		if !IsObject(gXlsID.selectSingleNode("Proposed")) {								; Add Question/Proposed Intervention
+			xml.addElement(gXlsID,"proposed",xls_cel[ObjHasValue(xls_hdr,"Proposed")])
 		}
 		if !IsObject(gXlsID.selectSingleNode("prep")) {
 			xml.addElement(gXlsID,"prep",xls_cel[ObjHasValue(xls_hdr,"Studies")])

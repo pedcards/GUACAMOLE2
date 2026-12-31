@@ -219,7 +219,7 @@ makeConfLV() {
 	mainLV := mainUI.Add("ListView"
 		, "r" conf.List.Count+1 " x20 w" windim.gw-20
 		 	. " Hdr AltSubmit Grid BackgroundSilver NoSortHdr NoSort"
-		, ["Name","Done","Takt","Diagnosis","Proposed"])
+		, ["Name","Done","Takt","Diagnosis","Request"])
 	mainLV.OnEvent("DoubleClick",PatDir)
 
 	for name,val in conf.List

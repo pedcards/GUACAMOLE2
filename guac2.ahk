@@ -98,7 +98,7 @@ formatSec(secs) {
 
 patCxTimer() {
 	tt := elapsed(PatTime,A_Now)														; get elapsed time between PatTime and A_Now
-	GuiControl, PatCx:Text, PatCxT, % tt.mm ":" tt.ss									; update PatCx time display
+	GuiControl, PatCx:Text, PatCxT, tt.mm ":" tt.ss									; update PatCx time display
 	
 	if (tt.mm >= 15) {																	; bkgd alternates RED/YEL every cycle (0.5 sec)
 		PatCxColor := !(PatCxColor)

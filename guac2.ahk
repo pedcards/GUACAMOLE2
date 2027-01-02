@@ -97,6 +97,7 @@ formatSec(secs) {
 }
 
 patCxTimer() {
+	/*
 	tt := elapsed(PatTime,A_Now)														; get elapsed time between PatTime and A_Now
 	GuiControl, PatCx:Text, PatCxT, tt.mm ":" tt.ss									; update PatCx time display
 	
@@ -120,6 +121,7 @@ patCxTimer() {
 		Gui, PatCx:Color, Yellow														; otherwise change bkgd YEL if over 8 mins
 	}
 	return
+	*/
 }
 ;#endregion  ============================================================================================
 
@@ -517,6 +519,7 @@ PatDir(LV,rownum) {
 	PatName := LV.getText(rownum,1)														; get PatName from first column in LV?
 	PatFolder := conf.List[PatName].fName
 	PatTime := A_Now																	; timer start
+	/*
 	PatTime += -gXml.getAtt("/root/id[@name='" patName "']","dur"), Seconds				; add to previous cumulative dur time from gXml
 	filepath := netdir "\" confdir "\" RegExReplace(PatFolder,"_","'")					; PatName is name of folder
 	filePmax = 																			; clear max file field length
@@ -524,6 +527,8 @@ PatDir(LV,rownum) {
 	filelist =																			; clear out filelist
 	filenum =																			; clear total valid files
 	
+/*
+
 	Loop, Files, % filepath "\*" , F													; read only files in patDir filepath
 	{
 		name := A_LoopFileName
@@ -575,9 +580,11 @@ PatDir(LV,rownum) {
 		gosub PatDir																	; redraw entire patDir GUI
 	}
 	return
+	*/
 }
 
 PatLGuiClose() {
+	/*
 	SetTimer, PatCxTimer, Off															; cancel PatCxTimer
 	Gui, PatCx:Destroy																	; destroy PatCx GUI
 	
@@ -606,7 +613,7 @@ PatLGuiClose() {
 	}
 	Progress, Off
 	gosub MainGUI																		; all patient GUI's closed, reopen main GUI
-Return
+	*/
 }
 
 	

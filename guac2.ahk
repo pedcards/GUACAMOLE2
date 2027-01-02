@@ -218,13 +218,14 @@ GetConfDir(confDate) {
 	Loop Files ".\*", "D"																; Loop through all directories in confDir
 	{
 		tmpNm := A_LoopFileName
+		fNam := tmpNm																	; store path name before transforms
 		if (tmpNm ~= "i)FT - |Fast.?Track|-FT|\sFT|\sPrep\.")							; exclude Fast Track files and folders
 			continue
 		tmpNm := RegExReplace(tmpNm,"\'","_")
 		if !(conf.List.Has(tmpNm)) {													; confList is empty
 			tmpNmUP := RegExReplace(format("{:U}",tmpNm),"\'","_")						; place filename in all UPPER CASE
 			tmpNmUP := RegExReplace(tmpNmUP,"^(OP|IP)\s*-\s*")
-			conf.List[tmpNmUP] := {name:tmpNm,done:0,note:""}							; name=actual filename, done=no, note=cleared
+			conf.List[tmpNmUP] := {fname:fnam,name:tmpNm,done:0,note:""}				; name=actual filename, done=no, note=cleared
 		}
 		tmpPath := "/root/id[@name='" tmpNmUP "']"
 		if !IsObject(tmpE := conf.Xml.selectSingleNode(tmpPath)) {

@@ -206,12 +206,11 @@ GetConfDir(confDate) {
 		conf.List := {}
 	}
 
-	conf.Xml := ComObject("Msxml2.DOMDocument.6.0")
 	If FileExist("guac.xml")
 	{
-		conf.Xml.load("guac.xml")														; Open existing guac.xml
+		conf.Xml := XML("guac.xml")
 	} else {
-		conf.Xml.loadXML("<root/>")														; Create new blank guac.xml if it doesn't exist
+		conf.Xml := XML("<root/>")														; Create new blank guac.xml if it doesn't exist
 		conf.Xml.save("guac.xml")
 	}
 	filelist := ""																		; Clear out filelist string
@@ -255,11 +254,11 @@ makeConfLV() {
 	{
 		keyElement := "/root/id[@name='" name "']"
 		keyNode := conf.Xml.selectSingleNode(keyElement)
-		keyDx := xml.getText(keyNode.selectSingleNode("diagnosis"))						; DIAGNOSIS, if present
+		keyDx := conf.Xml.getText(keyNode.selectSingleNode("diagnosis"))				; DIAGNOSIS, if present
 		keyDone := keyNode.getAttribute("done")											; DONE flag
 		keyDur := (tmp:=keyNode.getAttribute("dur")) ? formatSec(tmp) : ""				; DUR, if present
-		keyNote := xml.getText(keyNode.selectSingleNode("notes"))						; NOTE, if present
-		keyQues := xml.getText(keyNode.selectSingleNode("proposed"))					; PROPOSED, if present
+		keyNote := conf.Xml.getText(keyNode.selectSingleNode("notes"))					; NOTE, if present
+		keyQues := conf.Xml.getText(keyNode.selectSingleNode("proposed"))				; PROPOSED, if present
 		mainLV.Add(""
 			,name																		; UPPER CASE name
 			,(keyDone) ? "x" : ""														; DONE or not
@@ -323,7 +322,7 @@ NetConfDir(confDate) {
 ReadXls() {
 	global conf, path
 
-	tmpXml := xml.getText(conf.Xml.selectSingleNode("/root/done"))
+	tmpXml := conf.xml.getText("/root/done")
 	tmpXls:=FileGetTime(conf.Xls)														; get XLS modified time
 	if (DateDiff(tmpXls,tmpXml,"Seconds") < 0) {										; Compare XLS-XML time diff
 		; return
